@@ -46,4 +46,10 @@ Cách rút box: với lô script gắn cờ, mở tối đa 3 box có cờ nặn
 
 ## 5. Thay đổi sau khóa (ghi giờ và lý do)
 
--
+- thay đổi 15:20: thêm giả thuyết theo từng lô (P4) vì số liệu tổng hợp của script starter đã chỉ ra hướng cụ thể; ngưỡng, ngân sách và luật quyết định ở mục 1–4 giữ nguyên.
+  - lo4 · Car · `L-SIZE` (co còn ~0,8): trung vị Car 3,54 × 1,49 × 1,27 m so với 4,42 × 1,80 × 1,55 m, 0 % Car trong Bảng 4.3. Bác bỏ nếu tỉ lệ dài/rộng/cao so với trung vị các lô khác đều ≥ 0,92 hoặc ≥ 85 % Car trong Bảng 4.3.
+  - lo6 · mọi class · `L-Z` (nâng ~+0,5 m): đáy Car −1,23 so với mốc −1,74, các class khác cũng cao hơn khoảng 0,5 m. Bác bỏ nếu trung vị (đáy − `ground_z`) của Car lệch khỏi các lô khác ≤ 0,1 m.
+  - lo1 · Cyclist (n = 69), Pedestrian (n = 9) · có thể `L-Z` cục bộ: đáy cao hơn mốc khoảng 0,4 m, Car bình thường. Bác bỏ nếu đáy Cyclist lo1 lệch khỏi trung vị Cyclist các lô khác ≤ 0,1 m (khi đó là lỗi model). Pedestrian n = 9 chỉ dùng làm bằng chứng phụ.
+  - lo2 · Cyclist · có thể `L-SIZE`: cao 1,48 m, chỉ 53 % trong Bảng 4.3. Bác bỏ nếu tỉ lệ trong bảng không thấp hơn các lô khác rõ rệt (chênh < 15 điểm %).
+  - lo3, lo5 · có thể `L-YAW`/`L-XY`: kích thước và độ cao trông sạch, nhưng starter chưa đo hướng và vị trí. Bác bỏ theo H3, H4 ở mục 1.
+  - Cờ `L-Z` của starter trên lo3 có thể là báo nhầm vì đáy lo3 khớp mốc README; xác nhận bằng H1 (lệch so với các lô khác) và ghi vào `script_note.md`.
