@@ -1,0 +1,2 @@
+lot,scope,class,param,value,reason,n_boxes,before,after,rechecked
+lo4,lo,Car,scale-l/scale-w/scale-h + keep-base,1.140/1.168/1.174,"Car lo4 co ~0,86 so với 5 lô khác; 3/3 box mở có 47–58% điểm ngoài box; phóng to cùng tỉ lệ ở lô sạch chỉ thêm 8% điểm, ở lo4 thêm 112%",135,"l/w/h = 0,88/0,86/0,85 × lô khác; 0% trong Bảng 4.3; E3 29%; đáy − mặt đất +0,09","l/w/h = 1,00/1,00/1,00; 54% trong Bảng 4.3 (lô khác 57%); E3 1%; đáy − mặt đất +0,09","s04f07:p4, s04f27:p12"

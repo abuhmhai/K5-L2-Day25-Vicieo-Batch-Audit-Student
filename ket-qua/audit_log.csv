@@ -1,0 +1,8 @@
+lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo4,s04f07,p6,Car,vong2,P4,Y,E3,chinh,lo,Y,"pp_id 156, 5 m; xe dài 4,46 m vs box 4,06; nóc 1,79 m vs đỉnh box 1,65; 47% điểm ngoài box; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo4,s04f27,p7,Car,vong2,P4,Y,E3,chinh,lo,Y,"pp_id 405, 6,5 m; xe dài 4,00 vs box 3,92; nóc 1,49 vs đỉnh box 1,31; 57% điểm ngoài box; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo4,s05f09,p5,Car,vong2,P4,Y,E3,chinh,lo,Y,"pp_id 419, 7,7 m; xe dài 4,36 vs box 4,00; nóc 1,72 vs đỉnh box 1,56; 58% điểm ngoài box; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo4,s04f07,p4,Car,vong2-xac-minh,P4,Y,OK,,lo,Y,"pp_id 977, sau sửa: rộng 1,87 vs điểm 1,83; chỉ thấy đuôi xe, nhô 0,13 m khỏi box (< 0,3 m nên chưa là E7); kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo4,s04f27,p12,Car,vong2-xac-minh,P4,Y,OK,,lo,Y,"pp_id 939, sau sửa: 8% điểm ngoài box (trước sửa 71%); kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo3,s01f33,p8,Car,vong3,P4,Y,E6,chinh,box,N,"cách LiDAR 1,2 m, 237 điểm trải 1,46 x 0,17 m: nghi box trên chính xe thu dữ liệu; cần xem camera; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo3,s01f33,p21,Car,vong3,P4,Y,E2,chinh,box,N,"đáy box cao hơn mặt đất 0,89 m; đám điểm 3,2 x 3,0 x 2,4 m không giống xe (nghi thêm E4/E6); lỗi lẻ, không thấy ở box khác; kiểm trên điểm LiDAR bằng script, chưa xem camera"
