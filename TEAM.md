@@ -14,7 +14,7 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 | 2A202603275 | Hoàng Minh Hải | P1 | Hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc. Vòng 1 đọc lo1 và lo2, vòng 2 sửa lo6, vòng 3 xác minh lo5. |
 | 2A202603251 | Tạ Ngọc Huyền Trang | P2 | Script: `batch_checks.py`, `fix_lot.py`. Máy chung giữ đủ 6 lô. Vòng 1 đọc lo3, vòng 2 sửa lo1 và lo2, vòng 3 xác minh lo6. |
 | 2A202603305 | Lâm Hoài Kim Ngân | P3 | Nhật ký: `audit_log.csv`, `fix_log.csv`, ngân sách, báo cáo lỗi model, phiếu lỗi. Vòng 1 đọc lo4, vòng 2 sửa lo3, vòng 3 xác minh lo1 và lo2. |
-| 2A202603272 | Nguyễn Thị Hồng Hạnh | P4 | QC: ≥ 60 box, `qc.csv`, `decision.md`. Vòng 1 đọc lo5, vòng 2 sửa lo4, vòng 3 xác minh lo3. |
+| 03272 | Nguyễn Thị Hồng Hạnh | P4 | QC: ≥ 60 box, `qc.csv`, `decision.md`. Vòng 1 đọc lo5, vòng 2 sửa lo4, vòng 3 xác minh lo3. |
 | 2A202603067 | Đặng Gia Tuấn | P5 | Nhắc giờ, đổi vòng, tên tệp, slide. Vòng 1 đọc lo6, vòng 2 sửa lo5, vòng 3 xác minh lo4. |
 
 ## Chia vòng
