@@ -6,3 +6,7 @@ lo4,s04f07,p4,Car,vong2-xac-minh,P4,Y,OK,,lo,Y,"pp_id 977, sau sửa: rộng 1,8
 lo4,s04f27,p12,Car,vong2-xac-minh,P4,Y,OK,,lo,Y,"pp_id 939, sau sửa: 8% điểm ngoài box (trước sửa 71%); kiểm trên điểm LiDAR bằng script, chưa xem camera"
 lo3,s01f33,p8,Car,vong3,P4,Y,E6,chinh,box,N,"cách LiDAR 1,2 m, 237 điểm trải 1,46 x 0,17 m: nghi box trên chính xe thu dữ liệu; cần xem camera; kiểm trên điểm LiDAR bằng script, chưa xem camera"
 lo3,s01f33,p21,Car,vong3,P4,Y,E2,chinh,box,N,"đáy box cao hơn mặt đất 0,89 m; đám điểm 3,2 x 3,0 x 2,4 m không giống xe (nghi thêm E4/E6); lỗi lẻ, không thấy ở box khác; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo6,s03f57,p23,Cyclist,vong2-xac-minh,P4,Y,E2,chinh,box,Y,"sau dz −0,44: đáy − mặt đất +0,85 → +0,41 m; box này cao hơn mức lệch chung của lô ~0,3 m nên vẫn E2 lẻ; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo6,s03f57,p33,Car,vong2-xac-minh,P4,Y,E2,chinh,box,Y,"sau dz −0,44: đáy − mặt đất +0,80 → +0,36 m; vẫn E2 lẻ; trung vị cả lô đã về +0,08 như lô khác; kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo1,s01f29,p7,Cyclist,vong2-xac-minh,P4,Y,E2,chinh,box,Y,"sau dx/dy: điểm ngoài box 70 % → 61 %; đáy cao hơn mặt đất +0,69 m (lỗi lẻ, chưa sửa); kiểm trên điểm LiDAR bằng script, chưa xem camera"
+lo1,s05f39,p4,Cyclist,vong2-xac-minh,P4,Y,E2,chinh,box,Y,"sau dx/dy: điểm ngoài box 81 % → 56 %; đáy thấp hơn mặt đất 0,48 m, đám điểm thấp và dài 3,2 m (nghi không phải Cyclist, E4/E6); kiểm trên điểm LiDAR bằng script, chưa xem camera"
