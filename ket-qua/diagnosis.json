@@ -1,0 +1,87 @@
+{
+  "group": "N01",
+  "lots": {
+    "lo1": {
+      "flag": true,
+      "type": "L-XY",
+      "scope": "Cyclist, Pedestrian",
+      "fix": {
+        "Cyclist": {
+          "dx": -0.09,
+          "dy": 0.37
+        },
+        "Pedestrian": {
+          "dx": -0.17,
+          "dy": 0.39
+        }
+      },
+      "evidence": "tâm Cyclist lệch đám điểm (−0,17; +0,23) m so với lô khác (0,00; +0,02), n=64; 80 % Cyclist/Pedestrian lệch > 0,2 m; sau sửa (−0,12; +0,02), hết L-XY; đáy − mặt đất ngay dưới box +0,02 m như lô khác",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 2,
+      "final_file": "lo1_fixed.json"
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "0/145 box có pp_id/score; Cyclist cao 1,48 m (0,84 × lô khác), 53 % trong Bảng 4.3 (lô khác 97 %) nhưng đỉnh đám điểm 1,54 m khớp box 1,52 m; QC E3 2/10",
+      "verdict": "Hold",
+      "root_cause": "quy trình",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo3": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "không chỉ số nào vượt ngưỡng sau khi bỏ cờ nhầm của starter (7 Pedestrian); 2 box mở: lỗi lẻ E6, E2; QC E2 3/9 lệch hai chiều",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 2,
+      "final_file": ""
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {
+        "scale_l": 1.14,
+        "scale_w": 1.168,
+        "scale_h": 1.174,
+        "keep_base": true
+      },
+      "evidence": "Car 3,54 × 1,49 × 1,27 m = 0,88/0,86/0,85 × lô khác, 0 % trong Bảng 4.3 (lô khác 57 %), n=135; soi 3 box: 47–58 % điểm xe ngoài box; sau sửa 1,00/1,00/1,00, 54 %, E3 29 % → 1 %",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 5,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {},
+      "evidence": "Car/Cyclist khớp lô khác; cờ Pedestrian chỉ từ 10 box, lệch rải rác −0,45 … +1,06 m, tỉ lệ Pedestrian trong Bảng 4.3 dao động ở mọi lô; QC 8/9 OK",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 0,
+      "final_file": ""
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {
+        "dz": -0.44
+      },
+      "evidence": "đáy − mặt đất Car +0,52, Cyclist +0,56 m (lô khác +0,08 / +0,12), E2 70 %; sau sửa +0,08 / +0,12, E2 37 % (lô khác 31 %)",
+      "verdict": "Release",
+      "root_cause": "model",
+      "opened": 2,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}
