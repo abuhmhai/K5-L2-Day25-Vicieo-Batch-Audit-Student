@@ -1,0 +1,24 @@
+# Báo cáo cá nhân · Day 25 · Hoàng Minh Hải (2A202603275) · P1
+
+Vai: P1 · hướng dẫn (kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc). Vòng 1 đọc lo1 và lo2, vòng 2 sửa lo6, vòng 3 xác minh lo5.
+
+Kế hoạch nằm ở `ket-qua/audit_plan.md`. Phép sửa lo6 do P4 chạy thay P1, đã thống nhất, ghi trong `ket-qua/fix_log.csv`. P1 không mở box trên CVAT; số dưới đây lấy từ báo cáo script, nhật ký và QC.
+
+## Phiếu cá nhân
+
+| Phần | Kết luận của tôi | Dấu hiệu tôi nhìn thấy | Cần xem thêm gì, làm gì tiếp |
+| --- | --- | --- | --- |
+| T1 · Frame đo mốc đối chiếu | Phần đo frame s01f14 là của P4. P1 chỉ viết giả thuyết trước khi xem 6 lô: L-Z, L-SIZE, L-XY, L-YAW, mỗi giả thuyết có số để bác bỏ. | Chưa mở box của 6 lô ở T1, nên cột T1 trong ngân sách là 0. | Giữ nguyên bốn giả thuyết. Số đo sau đó ghi ở mục 5 của `audit_plan.md` nếu có dòng thay đổi, không sửa các câu gốc. |
+| Lô của tôi ở vòng 1 | lo1 là `L-XY` trên Cyclist và Pedestrian, không phải lỗi độ cao. lo2 chưa đủ để gọi `L-SIZE`: giữ Hold. | lo1: tâm Cyclist lệch (−0,17; +0,23) m, các lô khác (0,00; +0,02), n = 64; 80 % box lệch > 0,2 m. Car lo1 không lệch khác các lô khác. lo2: Cyclist cao 1,48 m (0,84 ×), 53 % trong Bảng 4.3 (các lô khác 97 %), n = 30, nhưng đỉnh đám điểm 1,54 m khớp box 1,52 m; 0/145 box có `pp_id`. | lo1 gửi người vòng 2 (P2) sửa `--dx/--dy`, không sửa z. lo2 không sửa kích thước; chờ xuất lại có `pp_id` và xem camera trước khi gọi `L-SIZE`. |
+| Lô của tôi ở vòng 2 | lo6 là `L-Z` trên cả lô. Giữ phép `--dz -0.44` (192 box) rồi Release. | Trước sửa: đáy − mặt đất Car +0,52 m, Cyclist +0,56 m (các lô khác +0,08 / +0,12), E2 70 %, đáy Car −1,23 m. Mặt đất quanh box vẫn khoảng −1,75 m như các lô khác, nên đám điểm không lệch, chỉ box lệch. Sau sửa: Car +0,08 m, Cyclist +0,12 m, E2 37 % (các lô khác 31 %), hết cờ L-Z. | Hai box xác minh s03f57 p23 và p33 vẫn E2 lẻ (+0,41 m và +0,36 m) vì cao hơn mức lệch chung khoảng 0,3 m. Ghi phiếu, không sửa thêm cả lô. Chưa xem camera. |
+| Lô của tôi ở vòng 3 | lo5 không có lỗi cả lô. Không có file sửa nên không hoàn tác. Giữ Release. | Car và Cyclist khớp các lô khác. Cờ Pedestrian chỉ từ 10 box, lệch đáy rải từ −0,45 m đến +1,06 m; tỉ lệ Pedestrian trong Bảng 4.3 dao động ở mọi lô (lo6 40 %, lo4 60 %, lo1 67 %). QC 8/9 OK. | Chưa ngồi máy P5 để mở 2 box. Camera của Pedestrian lo5 vẫn chưa kiểm. |
+| Một cảnh báo của script mà tôi cho là nhầm | Cờ `L-SIZE` Cyclist của lo2, và cờ `L-Z` đáy tuyệt đối của Cyclist lo1. | lo2: chiều cao lệch bảng nhưng khớp đám điểm (`TK-4`). lo1: đáy Cyclist −1,18 m so với mốc −1,56 m, nhưng đáy − mặt đất quanh box chỉ +0,21 m (các lô khác +0,12), dưới ngưỡng 0,3 m. Lệch thật của lo1 là tâm theo +y. | Không gắn `L-SIZE` cho lo2 và không gắn `L-Z` cho lo1. `L-YAW` lo3 (0,41) và lo6 (0,37) cũng chưa gọi, vì chưa xem camera 2 box. |
+| Một box tôi định giữ nguyên nhưng xem kỹ lại phải sửa | s03f57 p23 (Cyclist, lo6), sau khi cả lô đã hạ 0,44 m. | Trung vị lô đã về ngang các lô khác nên dễ bỏ qua box này. Nhật ký: đáy − mặt đất từ +0,85 m còn +0,41 m, vẫn trên ngưỡng 0,3 m. p33 (Car) cùng frame còn +0,36 m. | Hai box này là lỗi lẻ, không kéo `dz` của cả lô thêm nữa. Muốn sửa thì chỉ hai box đó, sau khi xem camera. |
+
+Một điều tôi giữ sau khi đối chiếu QC: lo2 vẫn Hold. Không đổi sang Release, vì lô không sạch: bằng chứng kích thước mâu thuẫn và không truy được về model.
+
+## Exit ticket
+
+1. Lỗi cả lô khác lỗi một box ở chỗ cùng một độ lệch lặp trên cả một class, đo được bằng trung vị so với các lô khác, và một tham số sửa được hàng trăm box. Lỗi một box thì lệch khác mức, khác chiều. Mã `L-Z` của lo6: trung vị đáy − mặt đất của Car là +0,52 m và của Cyclist là +0,56 m, trong khi 5 lô khác là +0,08 m và +0,12 m; E2 chiếm 70 % box (các lô khác 31 %). Sau `--dz -0.44`, hai số đó về +0,08 m và +0,12 m. Ngược lại, s03f57 p23 sau cùng phép đó vẫn +0,41 m: đó là lỗi một box, không phải thêm một lỗi cả lô.
+2. Giữ phép sửa lo6 vì chỉ số cả lô về bằng các lô khác và không làm phát sinh cờ mới. Trước sửa E2 70 %, đáy Car −1,23 m; sau sửa E2 37 % (các lô khác 31 %), đáy − mặt đất Car +0,08 m, hết cờ `L-Z` trong `batch_report_sau_sua.json`. Cách xác minh trên box khác, không dùng để chọn −0,44 m: s03f57 p23 và p33 đều thấp xuống đúng 0,44 m (`audit_log.csv`, reviewer P4, vòng xác minh). Hai box còn E2 lẻ nên ghi phiếu, không hoàn tác cả lô. Hoàn tác nếu E2 sau sửa cao hơn trước, hoặc trung vị lệch khỏi các lô khác theo chiều ngược lại.
+3. Nếu lô sau sửa chỉ còn 7 box đủ điều kiện QC, nhóm chọn **Hold** và giữ Hold đến lúc nộp. Ghi `qc_shortfall` trong `ket-qua/diagnosis.json` (ví dụ "Còn 7 box trong bán kính 50 m sau sửa"), kèm `root_cause`, và ghi cùng lý do trong `ket-qua/decision.md`. Lệnh rút mẫu lấy hết 7 box đó và bù từ lô khác cho đủ 60. lo2 của nhóm không thiếu box (QC 10/10) nhưng vẫn Hold vì bằng chứng mâu thuẫn, ghi `root_cause` là `quy trình`.

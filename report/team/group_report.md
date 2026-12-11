@@ -17,6 +17,8 @@
 
 Ngân sách: 11/40 lượt mở box (`audit_report.py`). T1: sửa pre-label s01f14 tiết kiệm 94,8 % so với vẽ mới (`prelabel_report.md`).
 
+P1 xem lại lo2 sau QC: giữ **Hold**. Cyclist cao 1,48 m nhưng đỉnh đám điểm 1,54 m khớp box 1,52 m, nên không gọi `L-SIZE`; 0/145 box có `pp_id` nên `root_cause` vẫn là `quy trình`. Không sửa `diagnosis.json`.
+
 Cách kiểm: box mở ở T4 và 60 box QC được kiểm bằng điểm LiDAR (script đo đáy so với mặt đất, kích thước, số điểm, lệch tâm), chưa đối chiếu ảnh camera; E1, E4, E5, E8 chưa được chấm.
 
 ## Kết luận sau phản biện và điều nhóm bỏ sót
