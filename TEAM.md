@@ -1,7 +1,7 @@
 # TEAM · Day 25
 
 - Mã nhóm: N01
-- Lớp:
+- Lớp: L2
 
 Mỗi người có một mã vai `P1` … `P5`; dùng đúng mã này trong mọi nhật ký. T4 có 3 vòng, sau mỗi vòng lô chuyển sang người kế tiếp, nên mỗi lô qua 3 người. `lo1` … `lo6` trong bảng là 6 lô; số lô trong ô là lô bạn phụ trách ở vòng đó.
 
@@ -11,7 +11,11 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | MSSV | Họ và tên | Mã vai | Phần việc |
 | --- | --- | --- | --- |
-| 2A202603272 | Nguyễn Thị Hồng Hạnh | | |
+| 2A202603275 | Hoàng Minh Hải | P1 | Hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc. Vòng 1 đọc lo1 và lo2, vòng 2 sửa lo6, vòng 3 xác minh lo5. |
+| 2A202603251 | Tạ Ngọc Huyền Trang | P2 | Script: `batch_checks.py`, `fix_lot.py`. Máy chung giữ đủ 6 lô. Vòng 1 đọc lo3, vòng 2 sửa lo1 và lo2, vòng 3 xác minh lo6. |
+| 2A202603305 | Lâm Hoài Kim Ngân | P3 | Nhật ký: `audit_log.csv`, `fix_log.csv`, ngân sách, báo cáo lỗi model, phiếu lỗi. Vòng 1 đọc lo4, vòng 2 sửa lo3, vòng 3 xác minh lo1 và lo2. |
+| 2A202603272 | Nguyễn Thị Hồng Hạnh | P4 | QC: ≥ 60 box, `qc.csv`, `decision.md`. Vòng 1 đọc lo5, vòng 2 sửa lo4, vòng 3 xác minh lo3. |
+| 2A202603067 | Đặng Gia Tuấn | P5 | Nhắc giờ, đổi vòng, tên tệp, slide. Vòng 1 đọc lo6, vòng 2 sửa lo5, vòng 3 xác minh lo4. |
 
 ## Chia vòng
 
@@ -41,10 +45,10 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | Vai trò | Thành viên |
 | --- | --- |
-| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | |
-| Phụ trách script: `batch_checks.py`, `fix_lot.py` | |
-| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | |
-| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | |
-| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | |
+| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | Hoàng Minh Hải (P1) |
+| Phụ trách script: `batch_checks.py`, `fix_lot.py` | Tạ Ngọc Huyền Trang (P2) |
+| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | Lâm Hoài Kim Ngân (P3) |
+| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | Nguyễn Thị Hồng Hạnh (P4) |
+| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | Đặng Gia Tuấn (P5) |
 
 Làm lô nào thì ngồi máy giữ task của lô đó; máy chung giữ đủ 6 lô (xem [RULES](RULES.md)). Mỗi người ghi một quyết định mình đã đổi sau khi mở box, đưa vào slide 4.
