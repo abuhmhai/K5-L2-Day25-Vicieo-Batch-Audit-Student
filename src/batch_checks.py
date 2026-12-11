@@ -109,22 +109,194 @@ def rule_points(box, ctx):
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
 def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
+    """Median box base per class against REF_BASE: beyond 0.3 m AND more than 0.1 m off the other lots.
+    The starter used 0.25 m with n >= 5 and no comparison with other lots; that flagged lo3 on 7 Pedestrians."""
     evidence, flag = {}, False
+    medians = {name: {cls: statistics.median(v) for cls, v in by.items() if len(v) >= MIN_N}
+               for name, by in BASES.items()}
     for cls, ref in REF_BASE.items():
         values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+        if len(values) < MIN_N:
             continue
         median = round(statistics.median(values), 3)
+        others = [m[cls] for name, m in medians.items() if name != ctx.name and cls in m]
+        p = statistics.median(others) if others else None
         evidence[f"median_base_{cls.lower()}"] = median
         evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
+        evidence[f"peer_{cls.lower()}"] = r3(p)
+        if abs(median - ref) > 0.3 and p is not None and abs(median - p) > 0.1:
             flag = True
             evidence[f"ref_{cls.lower()}"] = ref
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+# ---- Group N01 lot rules (audit_plan.md). ----
+# Every rule compares a lot with the median of the OTHER lots for the same class, because the same
+# offset in every lot is a model error, not a lot error. A class needs MIN_N boxes to be judged.
+# run() fills STATS for every lot before any lot rule runs; ctx.name is the lot being judged.
+
+MIN_N = 8
+STATS = {}
+ECODE = {}
+BASES = {}
+E_TO_LOT = {"E1": "L-YAW", "E2": "L-Z", "E3": "L-SIZE", "E7": "L-XY"}
+
+
+def angle_diff(a, b):
+    """Smallest absolute difference between two yaws, in degrees (0–180)."""
+    return math.degrees(abs((a - b + math.pi) % math.tau - math.pi))
+
+
+def measure(boxes, ctx):
+    """Per-class numbers of one lot: sizes, Table 4.3 share, base − ground, centre offset, reversed Cyclists."""
+    out = {}
+    for cls in SIZES:
+        group = [b for b in boxes if b["label"] == cls]
+        if not group:
+            continue
+        inside = sum(all(low <= b[k] <= high for k, (low, high) in zip("lwh", SIZES[cls])) for b in group)
+        gaps, dxy, dz, wx, wy = [], [], [], [], []
+        for b in group:
+            ground = ctx.ground_z(b)
+            if ground is not None:
+                gaps.append(base(b) - ground)
+            pts = ctx.points_in(b)
+            if len(pts) >= 10:  # a centroid of a handful of points says little
+                ox, oy = float(pts[:, 0].mean()) - b["x"], float(pts[:, 1].mean()) - b["y"]
+                dxy.append(math.hypot(ox, oy))
+                wx.append(ox)
+                wy.append(oy)
+                dz.append(float(pts[:, 2].mean()) - b["z"])
+        row = {"n": len(group), "inside": inside / len(group),
+               **{k: statistics.median(b[k] for b in group) for k in "lwh"},
+               "n_gap": len(gaps), "gap": statistics.median(gaps) if gaps else None,
+               "n_pts": len(dxy), "dxy": statistics.median(dxy) if dxy else None,
+               "dz": statistics.median(dz) if dz else None,
+               "wx": statistics.median(wx) if wx else None, "wy": statistics.median(wy) if wy else None}
+        if cls == "Cyclist":
+            pairs = []
+            for b in group:
+                cars = [o for o in ctx.neighbors(b, 8.0) if o["label"] == "Car"]
+                if cars:
+                    car = min(cars, key=lambda o: math.hypot(o["x"] - b["x"], o["y"] - b["y"]))
+                    pairs.append(angle_diff(b["yaw"], car["yaw"]) > 135)
+            row["n_pair"] = len(pairs)
+            row["reversed"] = sum(pairs) / len(pairs) if pairs else None
+        if cls == "Car":
+            pairs = []
+            for b in group:
+                cars = [o for o in ctx.neighbors(b, 8.0) if o["label"] == "Car"]
+                if cars:
+                    car = min(cars, key=lambda o: math.hypot(o["x"] - b["x"], o["y"] - b["y"]))
+                    pairs.append(angle_diff(b["yaw"], car["yaw"]) > 135)
+            row["n_car_pair"] = len(pairs)
+            row["car_reversed"] = sum(pairs) / len(pairs) if pairs else None
+        out[cls] = row
+    return out
+
+
+def peer(name, cls, key):
+    """Median of `key` for `cls` over the other lots that have enough boxes, or None."""
+    values = [s[cls][key] for lot, s in STATS.items()
+              if lot != name and cls in s and s[cls]["n"] >= MIN_N and s[cls].get(key) is not None]
+    return statistics.median(values) if values else None
+
+
+def r3(x):
+    return None if x is None else round(x, 3)
+
+
+def batch_rule_size(lot, ctx):
+    """L-SIZE: a median l/w/h more than 10% off the other lots AND the Table 4.3 share 25 points lower."""
+    evidence, flag = {}, False
+    for cls, s in STATS[ctx.name].items():
+        if s["n"] < MIN_N:
+            continue
+        ratios = {k: s[k] / p for k in "lwh" if (p := peer(ctx.name, cls, k))}
+        p_inside = peer(ctx.name, cls, "inside")
+        if not ratios or p_inside is None:
+            continue
+        key = cls.lower()
+        evidence[f"{key}_lwh"] = [r3(s[k]) for k in "lwh"]
+        evidence[f"{key}_ratio_vs_peers"] = {k: r3(v) for k, v in ratios.items()}
+        evidence[f"{key}_inside_4_3"] = r3(s["inside"])
+        evidence[f"{key}_peer_inside_4_3"] = r3(p_inside)
+        evidence[f"n_{key}"] = s["n"]
+        if any(abs(v - 1) > 0.10 for v in ratios.values()) and p_inside - s["inside"] >= 0.25:
+            flag = True
+            evidence.setdefault("classes", []).append(cls)
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_ground(lot, ctx):
+    """L-Z: median (box base − local ground) beyond 0.3 m AND more than 0.1 m off the other lots."""
+    evidence, flag = {}, False
+    for cls, s in STATS[ctx.name].items():
+        if s["n_gap"] < MIN_N:
+            continue
+        p = peer(ctx.name, cls, "gap")
+        key = cls.lower()
+        evidence[f"{key}_base_minus_ground"] = r3(s["gap"])
+        evidence[f"{key}_peer"] = r3(p)
+        evidence[f"n_{key}"] = s["n_gap"]
+        if p is not None and abs(s["gap"]) > 0.3 and abs(s["gap"] - p) > 0.1:
+            flag = True
+            evidence.setdefault("classes", []).append(cls)
+    return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_center(lot, ctx):
+    """L-XY: the median signed offset (world x, y) from box centre to the centroid of its points is > 0.2 m
+    AND more than 0.2 m away from the other lots' median offset. A shifted lot moves every box the same way.
+    0.2 m, not 0.3: a shifted box only holds the overlapping part of the object, so a 0.4 m shift reads ~0.3 m.
+    Car is evidence only: LiDAR sees the near side of a car, so its centroid sits 0.2–0.6 m off in every lot."""
+    evidence, flag = {}, False
+    for cls, s in STATS[ctx.name].items():
+        if s["n_pts"] < MIN_N:
+            continue
+        px, py = peer(ctx.name, cls, "wx"), peer(ctx.name, cls, "wy")
+        key = cls.lower()
+        evidence[f"{key}_offset_xy"] = [r3(s["wx"]), r3(s["wy"])]
+        evidence[f"{key}_peer_xy"] = [r3(px), r3(py)]
+        evidence[f"{key}_offset_z"] = r3(s["dz"])
+        evidence[f"n_{key}"] = s["n_pts"]
+        if cls == "Car" or px is None:
+            continue
+        if math.hypot(s["wx"], s["wy"]) > 0.2 and math.hypot(s["wx"] - px, s["wy"] - py) > 0.2:
+            flag = True
+            evidence.setdefault("classes", []).append(cls)
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_reversed_cyclist(lot, ctx):
+    """L-YAW sign: share of Cyclists > 135° off the nearest Car within 8 m, 30 points above the other lots.
+    Only a sign: confirm on camera for at least 2 boxes before calling it a lot error."""
+    s = STATS[ctx.name].get("Cyclist")
+    if not s or s.get("reversed") is None or s["n_pair"] < MIN_N:
+        return {"flag": False, "type": "L-NONE", "evidence": {}}
+    p = peer(ctx.name, "Cyclist", "reversed")
+    flag = p is not None and s["reversed"] - p >= 0.30
+    evidence = {"cyclist_reversed_share": r3(s["reversed"]), "peer": r3(p), "n_pairs": s["n_pair"]}
+    car = STATS[ctx.name].get("Car")
+    if car and car.get("car_reversed") is not None:  # evidence only: oncoming traffic is normal
+        evidence["car_vs_car_reversed_share"] = r3(car["car_reversed"])
+        evidence["car_vs_car_peer"] = r3(peer(ctx.name, "Car", "car_reversed"))
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_ecode(lot, ctx):
+    """Share of boxes per E code from the box rules; flag a code at ≥ 25% and ≥ 2× the other lots."""
+    evidence, flagged = {}, []
+    for code, share in sorted(ECODE[ctx.name].items()):
+        others = [s.get(code, 0.0) for name, s in ECODE.items() if name != ctx.name]
+        p = statistics.median(others) if others else 0.0
+        evidence[f"{code}_share"] = r3(share)
+        evidence[f"{code}_peer"] = r3(p)
+        if share >= 0.25 and share >= 2 * p:
+            flagged.append(code)
+    evidence["flagged_codes"] = flagged
+    kind = E_TO_LOT.get(flagged[0], "L-OTHER") if flagged else "L-NONE"
+    return {"flag": bool(flagged), "type": kind, "evidence": evidence}
 
 
 def read_lot(path):
@@ -177,14 +349,27 @@ def run(lots):
     box_rules = [(n, f) for n, f in globals().items() if n.startswith("rule_") and callable(f)]
     lot_rules = [(n, f) for n, f in globals().items() if n.startswith("batch_rule_") and callable(f)]
     report, flags, table = [], [], []
+    loaded = {}
+    STATS.clear(), ECODE.clear(), BASES.clear()
     for name, (lot_dir, path) in lots.items():
         boxes = read_lot(path)
         ctx = LotContext(lot_dir, boxes)
+        ctx.name = name
+        loaded[name] = (boxes, ctx)
+        coded = {}
         for box in boxes:
             for rule_name, rule in box_rules:
-                flags.extend((name, box["frame"], box["box_id"], box["label"], code, rule_name)
-                             for code in rule(box, ctx))
-        entries = []
+                codes = rule(box, ctx)
+                flags.extend((name, box["frame"], box["box_id"], box["label"], code, rule_name) for code in codes)
+                for code in codes:
+                    coded.setdefault(code, set()).add(id(box))
+        STATS[name] = measure(boxes, ctx)
+        ECODE[name] = {code: len(ids) / len(boxes) for code, ids in coded.items()} if boxes else {}
+        BASES[name] = {}
+        for b in boxes:
+            BASES[name].setdefault(b["label"], []).append(base(b))
+    for name, (boxes, ctx) in loaded.items():
+        entries, quiet = [], []
         for rule_name, rule in lot_rules:
             result = rule(boxes, ctx)
             if result.get("type") not in LOT_TYPES or not isinstance(result.get("evidence", {}), dict):
@@ -192,7 +377,12 @@ def run(lots):
             if result.get("flag"):
                 entries.append({"lot": name, "flag": True, "type": result["type"],
                                 "evidence": result.get("evidence", {}), "rule": rule_name})
-        report.extend(entries or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": {}}])
+            elif result.get("evidence"):
+                quiet.append({"lot": name, "flag": False, "type": "L-NONE",
+                              "evidence": result["evidence"], "rule": rule_name})
+        # unflagged evidence first, flags last, the starter base rule last of all: a reader that keeps
+        # one entry per lot (the starter tests do) still sees a flag and the base evidence
+        report.extend(quiet + entries[::-1] or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": {}}])
         table.extend(class_table(name, boxes))
     return report, flags, table
 
